@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+# scan results can contain real office IPs and MACs: never commit them
+*.json
+*.csv
+*report*.html
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
