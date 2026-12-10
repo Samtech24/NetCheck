@@ -1,127 +1,88 @@
-# NetCheck: Network Troubleshooting Tool
+# NetCheck: LAN Fault Detection and Network Map
 
-A small command line tool that maps every device on an office network and answers the first question in any IT support call: **is the problem this computer, the LAN, DNS or the internet?**
+NetCheck is a web tool for IT support teams. It keeps a register of every device on the office network, scans them on a schedule, and flags anything that is **offline**, **slow** or **answering on the wrong IP address**. The dashboard shows the network as a colour coded map grouped by switch and port, so a technician knows where to walk before leaving their desk.
 
-I built this as my SIWES project during my IT internship, after spending a lot of time walking between desks checking printers, cables and switch ports by hand.
+I built it as my SIWES project during my IT internship, after seeing how much support time went into walking from desk to desk to find which cable, port or printer was the problem.
 
-**Stack:** Python 3, standard library only (nothing to install) · **Runs on:** Windows, Linux, macOS · **Status:** v1.0
+**Stack:** Node.js, Express, SQLite, vanilla JS front end · **Tests:** 18 automated, all passing · **Runs on:** Windows, Linux, macOS
+
+![NetCheck dashboard](docs/screenshots/netcheck-dashboard.png)
 
 ---
 
 ## The problem
 
-When a user says "the network is down", the support person has no quick way to see what is actually connected. Finding a printer's IP, spotting an IP conflict, or telling a dead cable from a DNS problem usually means checking several tools and machines one at a time.
+When someone says "the network is down", the support person usually doesn't know which device, which switch or which port to check first. Printers change IP addresses, access points slow down quietly, and a laptop with a loose cable looks the same as a broken one until someone walks over.
 
 ## What it does
 
-| Command | What you get |
+| Feature | What it gives the IT team |
 | --- | --- |
-| `scan` | Every device on the LAN: IP, MAC, name, how fast it answers, open ports, and a best guess at what it is (printer, router, Windows PC, IP phone...) |
-| `diagnose` | Four checks from the inside out (this PC's IP, gateway, internet, DNS) and one plain sentence saying where the fault is |
-| `diff` | Compares two saved scans: new devices, missing devices, and IPs whose MAC changed (a sign of an IP conflict or a swapped device) |
+| **Device register** | Name, type, IP, MAC address, switch and port for every device |
+| **Automatic scans** | Ping and ARP checks every 60 seconds (adjustable), or on demand with "Scan now" |
+| **Three fault types** | Offline (no reply), Slow (above 100 ms) and Wrong IP (the device's MAC answers on a different address) |
+| **Network map** | Devices grouped by switch and port, coloured green, amber, purple or red |
+| **Fault history** | When each fault opened, what to check, and when it was resolved, automatically or by hand |
+| **Roles** | Admin and technician accounts. Technicians can't delete devices |
+| **Account lockout** | Five wrong passwords lock the account |
 
-Reports can be saved as **HTML** (open in a browser, good for handing to a supervisor), **CSV** (opens in Excel, good for an IT asset register) or **JSON** (for `diff`).
+| Devices | Fault history |
+| --- | --- |
+| ![Devices](docs/screenshots/netcheck-devices.png) | ![Faults](docs/screenshots/netcheck-faults.png) |
 
-## Quick start
+## Try it in two minutes (no network needed)
 
-Needs Python 3.8 or newer. Nothing else.
+Needs [Node.js 18 or later](https://nodejs.org).
 
 ```bash
-# map the network this PC is on
-python -m netcheck scan
-
-# same, and save a report you can open in a browser
-python -m netcheck scan --html lan-report.html
-
-# "is it me or the network?"
-python -m netcheck diagnose
-
-# take a baseline today, scan again later, and compare
-python -m netcheck scan --json monday.json
-python -m netcheck scan --json friday.json
-python -m netcheck diff monday.json friday.json
+npm install
+npm run demo
 ```
 
-Useful options for `scan`:
+Open http://localhost:3000, log in as `admin` / `NetCheck#2026`, and press **Scan now**. The demo runs on a simulated office network of 12 devices with three faults planted on purpose: an offline laptop, a slow access point and a printer on the wrong IP.
 
-| Option | What it does |
-| --- | --- |
-| `--subnet 192.168.1.0/24` | Scan a specific network instead of this PC's one |
-| `--no-ports` | Skip the port checks (much faster) |
-| `--timeout 400` | Ping timeout in milliseconds (default 800) |
-| `--csv devices.csv` | Save a spreadsheet |
-| `--force` | Allow scans bigger than 1,024 addresses |
+To run it on a real network, use `npm run seed` then `npm start` on a computer connected to that network. Full setup, settings and how to add your own simulated faults are in [docs/SETUP.md](docs/SETUP.md).
 
-## Example output
+## Tests
 
-Illustrative, from a small test network:
-
-```text
-This PC: 192.168.10.45   Network: 192.168.10.0/24   Gateway: 192.168.10.1
-Scanning 254 addresses...
-
-IP                      MAC                Name           Type                  Ping     Open ports
-----------------------  -----------------  -------------  --------------------  -------  ----------
-192.168.10.1 (gateway)  a4:2b:b0:11:22:33  -              Router / gateway      1 ms     53, 80, 443
-192.168.10.20           3c:52:82:aa:10:02  PRN-HR-01      Printer               2 ms     80, 631, 9100
-192.168.10.31           00:1a:a0:44:55:66  ACC-PC-03      Windows PC / server   blocked  139, 445, 3389
-192.168.10.45 (you)     -                  IT-INTERN      This computer         yes      -
-192.168.10.60           00:04:f2:12:34:56  -              IP phone / VoIP       4 ms     80, 5060
-
-5 devices found.
+```bash
+npm test                  # 18 tests on a simulated network
+node test/real-probe.js   # checks real ping and ARP on this computer
 ```
 
-```text
-$ python -m netcheck diagnose
-  [OK] This computer has an IP: 192.168.10.45
-  [OK] Gateway / router answers: 192.168.10.1, 1.0 ms
-  [OK] Internet reachable: 38.2 ms to a public DNS server
-  [FAIL] DNS resolves names: Names don't resolve: check DNS settings
-
-Internet works but DNS doesn't: change DNS server or check the DNS service.
-```
+The tests cover login and lockout, input validation, duplicate IPs, every fault type opening and closing, and role permissions. Latest results are in [test/results.json](test/results.json).
 
 ## How it works
 
-1. **Find the network.** Reads this PC's IP, subnet mask and default gateway from `ipconfig`, `ip` or `ifconfig`.
-2. **Ping sweep.** Pings every address at once (64 in parallel), so a /24 takes seconds, not minutes.
-3. **ARP table.** Reads `arp -a` to get MAC addresses, and to catch PCs whose firewall blocks ping but which still answered at the network level. These show as "blocked" instead of being missed.
-4. **Port checks.** Tries a short list of ports common on office networks (file sharing, remote desktop, printers, VoIP, web admin pages).
-5. **Guess the device.** Uses the open ports: 9100 or 631 means printer, 5060 means IP phone, 3389 or 445 means a Windows machine, and so on.
+```text
+Browser (dashboard, devices, faults)
+        |  REST API, session login
+Express server  ->  controllers  ->  models  ->  SQLite
+        |
+Scanner (every SCAN_INTERVAL seconds)
+   ping each device   ->  OK / SLOW / OFFLINE
+   read ARP table     ->  is this device's MAC answering on another IP?  ->  WRONG_IP
+   open or close faults automatically
+```
 
-## Product thinking behind it
+## Product decisions
 
-- **Who it's for:** an IT support officer or intern on a small to mid sized office LAN, often without admin rights to install software.
-- **Why standard library only:** office PCs are locked down. If it needs `pip install`, it won't get used.
-- **Why a one sentence verdict:** the person reading it is often not a network engineer. "Problem is between this computer and the router" is more useful than four green and red lights.
-- **Why diff:** most network faults are changes. Knowing what's new or missing since yesterday narrows the search fast.
-- **Deliberately not built:** OS fingerprinting, vulnerability scanning and anything that floods the network. This is a support tool, not a security scanner.
+- **Plain language fault messages.** Each fault says what to check ("Check the cable, switch port, power and IP settings"), because the person reading it may be an intern, not a network engineer.
+- **Switch and port on every device.** The map is organised the way the office is wired, so a red tile tells you where to walk.
+- **Wrong IP as its own fault.** A printer that moved address is one of the most common office tickets, and ping alone can't see it. Matching MAC addresses through ARP can.
+- **Simulated network built in.** Anyone can see it work without access to an office LAN, and every fault can be reproduced on demand for testing.
+- **Uses the computer's own ping and arp.** No agents to install on devices and no admin rights on each PC.
+
+## Known limits
+
+- A device set to ignore ping shows as offline even when it works.
+- The scanner only sees devices on the same network segment as the computer running it.
+- Change both default passwords before real use (`NETCHECK_ADMIN_PASSWORD` sets the admin one at seed time).
 
 ## Use it responsibly
 
-Only scan networks you manage or have permission to scan. Running scans on a network you don't own can break workplace policy or the law.
+Only scan networks you manage or have permission to scan.
 
-## Project structure
+## License
 
-```text
-netcheck/
-  __main__.py   command line interface
-  netinfo.py    this PC's IP, subnet and gateway
-  scanner.py    ping sweep, ARP, port checks, device type guess
-  diagnose.py   health checks and the verdict sentence
-  report.py     table, HTML, CSV, JSON and diff
-tests/          unit tests for all the output parsing
-docs/           SIWES report notes
-```
-
-## Run the tests
-
-```bash
-python -m unittest -v
-```
-
-## Ideas for v2
-
-- MAC vendor lookup from the IEEE list, so devices show their maker
-- Scheduled scans that email the HTML report each morning
-- Show which switch port a device is on, using SNMP
+MIT

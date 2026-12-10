@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>NetCheck devices</title>
+<link rel="stylesheet" href="css/style.css"></head>
+<body>
+<div class="topbar" id="topbar"></div>
+<div class="page">
+  <h1>Device register</h1>
+  <div class="sub">Record each device with the address and switch port it should use.</div>
+  <div class="formbox">
+    <input type="hidden" id="f-id">
+    <label>Name<input id="f-name" type="text"></label>
+    <label>Type<select id="f-type"><option>PC</option><option>Laptop</option><option>Printer</option><option>Wi-Fi AP</option><option>Server</option><option>Router</option><option>Other</option></select></label>
+    <label>Location<input id="f-location" type="text"></label>
+    <label>Expected IP<input id="f-ip" type="text"></label>
+    <label>MAC address<input id="f-mac" type="text"></label>
+    <label>Switch<input id="f-switch" type="text"></label>
+    <label>Port<input id="f-port" type="text" style="width:70px"></label>
+    <div><button id="save">Add device</button> <button class="secondary" id="clear">Clear</button></div>
+    <div class="msg" id="msg"></div>
+  </div>
+  <div id="list"></div>
+</div>
+<script src="js/common.js"></script>
+<script src="js/devices.js"></script>
+</body></html>

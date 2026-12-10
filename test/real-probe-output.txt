@@ -1,0 +1,6 @@
+ping 127.0.0.1  -> {"alive":true,"ms":0.701}
+ping 10.255.255.254  -> {"alive":false,"ms":null}
+ARP entries read: 1
+Scan summary: {"scanned":2,"ok":1,"slow":0,"wrongIp":0,"offline":1,"time":"2026-10-31T04:13:46.771Z"}
+Local-Loopback -> OK 0.029 ms
+Unreachable-Test -> OFFLINE 

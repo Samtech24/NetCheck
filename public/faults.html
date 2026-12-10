@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>NetCheck fault history</title>
+<link rel="stylesheet" href="css/style.css"></head>
+<body>
+<div class="topbar" id="topbar"></div>
+<div class="page">
+  <h1>Fault history</h1>
+  <div class="sub">Every fault found by a scan, with the time it was found and resolved.</div>
+  <div class="toolbar">
+    <select id="filter"><option value="all">All faults</option><option value="open">Open</option><option value="resolved">Resolved</option></select>
+    <input id="q" type="text" placeholder="Search device or fault">
+    <button id="go">Search</button>
+  </div>
+  <div id="list"></div>
+</div>
+<script src="js/common.js"></script>
+<script src="js/faults.js"></script>
+</body></html>

@@ -1,0 +1,128 @@
+[
+  {
+    "id": "T1",
+    "test": "Request without logging in",
+    "expected": "Refused (401)",
+    "actual": "Status 401",
+    "pass": true
+  },
+  {
+    "id": "T2",
+    "test": "Login with a wrong password",
+    "expected": "Refused (401)",
+    "actual": "Status 401",
+    "pass": true
+  },
+  {
+    "id": "T3",
+    "test": "Login with the correct details",
+    "expected": "Accepted (200)",
+    "actual": "Status 200",
+    "pass": true
+  },
+  {
+    "id": "T4",
+    "test": "Add a device",
+    "expected": "Created (201)",
+    "actual": "Status 201",
+    "pass": true
+  },
+  {
+    "id": "T5",
+    "test": "Add a device with an invalid IP",
+    "expected": "Refused (400)",
+    "actual": "Status 400",
+    "pass": true
+  },
+  {
+    "id": "T6",
+    "test": "Add a device with an IP already in use",
+    "expected": "Refused (409)",
+    "actual": "Status 409",
+    "pass": true
+  },
+  {
+    "id": "T7",
+    "test": "Edit a device",
+    "expected": "Name updated",
+    "actual": "Name is Test-PC-Renamed",
+    "pass": true
+  },
+  {
+    "id": "T8",
+    "test": "Scan a connected device",
+    "expected": "Healthy with a response time",
+    "actual": "OK, 2.5 ms",
+    "pass": true
+  },
+  {
+    "id": "T9",
+    "test": "Unplug a device and scan",
+    "expected": "Flagged offline and a fault logged",
+    "actual": "OFFLINE, open faults: 1 (OFFLINE)",
+    "pass": true
+  },
+  {
+    "id": "T10",
+    "test": "Scan again while the fault remains",
+    "expected": "No duplicate fault",
+    "actual": "Open faults: 1",
+    "pass": true
+  },
+  {
+    "id": "T11",
+    "test": "Device answers on a different IP",
+    "expected": "Flagged wrong IP, old fault closed",
+    "actual": "WRONG_IP at 10.0.0.99, open: WRONG_IP",
+    "pass": true
+  },
+  {
+    "id": "T12",
+    "test": "A different device takes the expected IP",
+    "expected": "Flagged wrong IP, fault details updated",
+    "actual": "WRONG_IP, details mention de:ad:be:ef:00:01: true",
+    "pass": true
+  },
+  {
+    "id": "T13",
+    "test": "Response time above the limit",
+    "expected": "Flagged slow",
+    "actual": "SLOW, 250 ms",
+    "pass": true
+  },
+  {
+    "id": "T14",
+    "test": "Device recovers and is scanned",
+    "expected": "Healthy, faults closed with a resolved time",
+    "actual": "OK, open: 0, resolved: 3",
+    "pass": true
+  },
+  {
+    "id": "T15",
+    "test": "Mark a fault as resolved by hand",
+    "expected": "Resolved time and officer recorded",
+    "actual": "Resolved by admin",
+    "pass": true
+  },
+  {
+    "id": "T16",
+    "test": "Technician tries to delete a device",
+    "expected": "Refused (403)",
+    "actual": "Status 403",
+    "pass": true
+  },
+  {
+    "id": "T17",
+    "test": "Admin deletes a device",
+    "expected": "Deleted (200)",
+    "actual": "Status 200",
+    "pass": true
+  },
+  {
+    "id": "T18",
+    "test": "Five wrong passwords, then the right one",
+    "expected": "Account locked (429)",
+    "actual": "Status 429",
+    "pass": true
+  }
+]

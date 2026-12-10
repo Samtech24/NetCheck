@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>NetCheck dashboard</title>
+<link rel="stylesheet" href="css/style.css"></head>
+<body>
+<div class="topbar" id="topbar"></div>
+<div class="page">
+  <h1>Network dashboard</h1>
+  <div class="sub">Live status of registered devices, grouped by switch.</div>
+  <div class="toolbar">
+    <button id="scan">Scan now</button>
+    <span class="note" id="last"></span>
+  </div>
+  <div class="cards" id="cards"></div>
+  <div id="map"></div>
+  <h1 style="margin-top:8px">Open faults</h1>
+  <div class="sub">Faults that still need attention.</div>
+  <div id="faults"></div>
+</div>
+<script src="js/common.js"></script>
+<script src="js/dashboard.js"></script>
+</body></html>
